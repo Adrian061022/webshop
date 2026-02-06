@@ -1,0 +1,220 @@
+<div class="orders-page">
+  <div class="container">
+    <div class="page-header">
+      <div>
+        <h1>Rendelések Kezelése</h1>
+        <p>Összes vásárlói rendelés és státuszok</p>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters-card">
+      <div class="filter-group">
+        <label for="search">🔍 Keresés</label>
+        <input 
+          type="text" 
+          id="search" 
+          [(ngModel)]="searchTerm"
+          (ngModelChange)="onSearchChange()"
+          placeholder="Név, email vagy rendelés ID..."
+        />
+      </div>
+
+      <div class="filter-group">
+        <label for="status">📊 Státusz</label>
+        <select 
+          id="status" 
+          [(ngModel)]="statusFilter"
+          (ngModelChange)="onStatusFilterChange()"
+        >
+          <option value="">Összes</option>
+          <option value="pending">Függőben</option>
+          <option value="processing">Feldolgozás alatt</option>
+          <option value="completed">Teljesítve</option>
+          <option value="cancelled">Törölve</option>
+        </select>
+      </div>
+
+      <div class="filter-info">
+        <span>{{ filteredOrders.length }} rendelés találva</span>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading" *ngIf="isLoading">
+      <p>Rendelések betöltése...</p>
+    </div>
+
+    <!-- Error State -->
+    <div class="error-alert" *ngIf="error && !isLoading">
+      {{ error }}
+      <button class="btn btn-primary" (click)="loadOrders()">Újrapróbálás</button>
+    </div>
+
+    <!-- Orders Table -->
+    <div class="card" *ngIf="!isLoading && !error">
+      <div class="empty-state" *ngIf="filteredOrders.length === 0">
+        <p *ngIf="orders.length === 0">Még nincsenek rendelések a rendszerben.</p>
+        <p *ngIf="orders.length > 0">Nincs a szűrési feltételeknek megfelelő rendelés.</p>
+      </div>
+
+      <table *ngIf="filteredOrders.length > 0">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Vásárló</th>
+            <th>Email</th>
+            <th>Tételek</th>
+            <th>Összeg</th>
+            <th>Státusz</th>
+            <th>Dátum</th>
+            <th>Műveletek</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let order of filteredOrders">
+            <td><strong>#{{ order.id }}</strong></td>
+            <td>{{ order.customer?.name || 'N/A' }}</td>
+            <td>{{ order.customer?.email || 'N/A' }}</td>
+            <td class="items-count">{{ getItemsCount(order) }} db</td>
+            <td class="amount">{{ formatCurrency(order.total_amount) }}</td>
+            <td>
+              <span class="status-badge" [ngClass]="getStatusClass(order.status)">
+                {{ getStatusText(order.status) }}
+              </span>
+            </td>
+            <td>{{ formatDate(order.created_at) }}</td>
+            <td>
+              <button class="btn btn-sm btn-secondary" (click)="viewOrderDetails(order)">
+                👁️ Részletek
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Order Details Modal -->
+<div class="modal-overlay" *ngIf="showDetailModal && selectedOrder" (click)="closeDetailModal()">
+  <div class="modal-content large" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Rendelés részletei - #{{ selectedOrder.id }}</h2>
+      <button class="close-btn" (click)="closeDetailModal()">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <!-- Order Info Grid -->
+      <div class="info-grid">
+        <div class="info-card">
+          <h3>👤 Vásárló Információk</h3>
+          <div class="detail-row">
+            <span class="label">Név:</span>
+            <span>{{ selectedOrder.customer?.name || 'N/A' }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">Email:</span>
+            <span>{{ selectedOrder.customer?.email || 'N/A' }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">Város:</span>
+            <span>{{ selectedOrder.customer?.city || 'N/A' }}</span>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <h3>📦 Rendelés Állapot</h3>
+          <div class="detail-row">
+            <span class="label">Státusz:</span>
+            <span class="status-badge" [ngClass]="getStatusClass(selectedOrder.status)">
+              {{ getStatusText(selectedOrder.status) }}
+            </span>
+          </div>
+          <div class="detail-row">
+            <span class="label">Rendelés dátuma:</span>
+            <span>{{ formatDate(selectedOrder.created_at) }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">Összesen:</span>
+            <span class="amount-large">{{ formatCurrency(selectedOrder.total_amount) }}</span>
+          </div>
+        </div>
+
+        <div class="info-card" *ngIf="selectedOrder.payment">
+          <h3>💳 Fizetés</h3>
+          <div class="detail-row">
+            <span class="label">Módszer:</span>
+            <span>{{ getPaymentMethod(selectedOrder.payment.payment_method) }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">Státusz:</span>
+            <span class="status-badge" [ngClass]="getPaymentStatusClass(selectedOrder.payment.status === 'completed')">
+              {{ getPaymentStatusText(selectedOrder.payment.status === 'completed') }}
+            </span>
+          </div>
+          <div class="detail-row">
+            <span class="label">Összeg:</span>
+            <span>{{ formatCurrency(selectedOrder.payment.amount) }}</span>
+          </div>
+        </div>
+
+        <div class="info-card" *ngIf="selectedOrder.shipping">
+          <h3>🚚 Szállítás</h3>
+          <div class="detail-row">
+            <span class="label">Cím:</span>
+            <span>{{ selectedOrder.shipping.address }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">Város:</span>
+            <span>{{ selectedOrder.shipping.city }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">Státusz:</span>
+            <span>{{ getShippingStatusText(selectedOrder.shipping.status) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Order Items -->
+      <div class="order-items">
+        <h3>🛒 Megrendelt Termékek</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Termék</th>
+              <th>Egységár</th>
+              <th>Mennyiség</th>
+              <th>Összesen</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of selectedOrder.order_items">
+              <td>
+                <div class="item-info">
+                  <img *ngIf="item.product && item.product.image_url" 
+                       [src]="item.product!.image_url" 
+                       [alt]="item.product!.name" />
+                  <span>{{ item.product?.name || 'N/A' }}</span>
+                </div>
+              </td>
+              <td>{{ formatCurrency(item.price) }}</td>
+              <td>{{ item.quantity }} db</td>
+              <td class="amount">{{ formatCurrency(item.price * item.quantity) }}</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr class="total-row">
+              <td colspan="3"><strong>Végösszeg:</strong></td>
+              <td class="amount-large"><strong>{{ formatCurrency(selectedOrder.total_amount) }}</strong></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-secondary" (click)="closeDetailModal()">Bezárás</button>
+    </div>
+  </div>
+</div>

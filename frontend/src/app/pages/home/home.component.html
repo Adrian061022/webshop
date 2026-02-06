@@ -1,0 +1,53 @@
+<div class="home-container">
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <h1>Üdvözöl a Webshop!</h1>
+      <p>Fedezd fel termékeinket és vásárolj kényelmesen online</p>
+      <a routerLink="/products" class="btn btn-primary btn-large">Termékek böngészése</a>
+    </div>
+  </section>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="text-center">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- Categories Section -->
+  <section class="categories-section" *ngIf="!loading">
+    <h2>Kategóriák</h2>
+    <div class="categories-grid">
+      <div *ngFor="let category of categories" 
+           class="category-card" 
+           (click)="goToCategory(category.id)">
+        <h3>{{ category.name }}</h3>
+        <p *ngIf="category.products_count">{{ category.products_count }} termék</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Products Section -->
+  <section class="products-section" *ngIf="!loading">
+    <div class="section-header">
+      <h2>Kiemelt termékek</h2>
+      <a routerLink="/products" class="view-all">Összes termék →</a>
+    </div>
+    
+    <div class="products-grid">
+      <div *ngFor="let product of featuredProducts" class="product-card">
+        <div class="product-image">
+          <img [src]="product.image_url || 'https://via.placeholder.com/300x300?text=Termék'" 
+               [alt]="product.name">
+        </div>
+        <div class="product-info">
+          <h3>{{ product.name }}</h3>
+          <p class="product-category" *ngIf="product.category">{{ product.category.name }}</p>
+          <p class="product-price">{{ formatPrice(product.price) }}</p>
+          <a [routerLink]="['/products', product.id]" class="btn btn-primary btn-block">
+            Részletek
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

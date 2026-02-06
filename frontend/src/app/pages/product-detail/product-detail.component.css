@@ -1,0 +1,158 @@
+.product-detail-page {
+  padding: 40px 0;
+  min-height: calc(100vh - 60px);
+}
+
+.breadcrumb {
+  margin-bottom: 30px;
+  color: #7f8c8d;
+  font-size: 14px;
+}
+
+.breadcrumb a {
+  color: #667eea;
+  text-decoration: none;
+}
+
+.breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+.product-content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  margin-top: 30px;
+}
+
+.product-image-section img {
+  width: 100%;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.product-info-section h1 {
+  font-size: 32px;
+  color: #2c3e50;
+  margin-bottom: 15px;
+}
+
+.product-category {
+  font-size: 16px;
+  color: #7f8c8d;
+  margin-bottom: 20px;
+}
+
+.product-price {
+  font-size: 36px;
+  font-weight: bold;
+  color: #27ae60;
+  margin-bottom: 20px;
+}
+
+.product-stock {
+  font-size: 16px;
+  color: #27ae60;
+  margin-bottom: 30px;
+  padding: 10px;
+  background-color: #d4edda;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+.product-stock.out-of-stock {
+  color: #e74c3c;
+  background-color: #f8d7da;
+}
+
+.product-description {
+  margin-bottom: 30px;
+  padding: 20px;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+}
+
+.product-description h3 {
+  font-size: 20px;
+  margin-bottom: 10px;
+  color: #2c3e50;
+}
+
+.product-description p {
+  color: #555;
+  line-height: 1.8;
+}
+
+.quantity-section {
+  margin-bottom: 30px;
+}
+
+.quantity-section label {
+  display: block;
+  margin-bottom: 10px;
+  font-weight: 600;
+  color: #2c3e50;
+}
+
+.quantity-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.quantity-control button {
+  width: 40px;
+  height: 40px;
+  font-size: 20px;
+  padding: 0;
+}
+
+.quantity-input {
+  width: 80px;
+  height: 40px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 600;
+  border: 2px solid #ddd;
+  border-radius: 4px;
+}
+
+.quantity-input:focus {
+  outline: none;
+  border-color: #667eea;
+}
+
+.product-actions {
+  display: flex;
+  gap: 15px;
+}
+
+.btn-large {
+  padding: 15px 40px;
+  font-size: 18px;
+  flex: 1;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .product-content {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  .product-info-section h1 {
+    font-size: 24px;
+  }
+
+  .product-price {
+    font-size: 28px;
+  }
+
+  .product-actions {
+    flex-direction: column;
+  }
+
+  .btn-large {
+    width: 100%;
+  }
+}

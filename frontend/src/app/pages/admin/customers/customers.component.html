@@ -1,0 +1,133 @@
+<div class="customers-page">
+  <div class="container">
+    <div class="page-header">
+      <div>
+        <h1>Vásárlók Kezelése</h1>
+        <p>Az összes regisztrált vásárló listája</p>
+      </div>
+      <button class="btn btn-primary" (click)="openCreateModal()">
+        ➕ Új Vásárló
+      </button>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading" *ngIf="isLoading">
+      <p>Vásárlók betöltése...</p>
+    </div>
+
+    <!-- Error State -->
+    <div class="error-alert" *ngIf="error && !isLoading">
+      {{ error }}
+      <button class="btn btn-primary" (click)="loadCustomers()">Újrapróbálás</button>
+    </div>
+
+    <!-- Customers Table -->
+    <div class="card" *ngIf="!isLoading && !error">
+      <div class="empty-state" *ngIf="customers.length === 0">
+        <p>Még nincsenek vásárlók a rendszerben.</p>
+        <button class="btn btn-primary" (click)="openCreateModal()">
+          Új vásárló létrehozása
+        </button>
+      </div>
+
+      <table *ngIf="customers.length > 0">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Név</th>
+            <th>Email</th>
+            <th>Város</th>
+            <th>Regisztráció</th>
+            <th>Műveletek</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let customer of customers">
+            <td><strong>#{{ customer.id }}</strong></td>
+            <td>{{ customer.name }}</td>
+            <td>{{ customer.email }}</td>
+            <td>{{ customer.city || 'N/A' }}</td>
+            <td>{{ formatDate(customer.created_at) }}</td>
+            <td class="actions">
+              <button class="btn btn-sm btn-secondary" (click)="openEditModal(customer)">
+                ✏️ Szerkesztés
+              </button>
+              <button class="btn btn-sm btn-danger" (click)="deleteCustomer(customer)">
+                🗑️ Törlés
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>{{ isEditMode ? 'Vásárló Szerkesztése' : 'Új Vásárló Létrehozása' }}</h2>
+      <button class="close-btn" (click)="closeModal()">✕</button>
+    </div>
+
+    <form [formGroup]="customerForm" (ngSubmit)="onSubmit()" class="modal-body">
+      <!-- Name Field -->
+      <div class="form-group">
+        <label for="name">Név *</label>
+        <input 
+          type="text" 
+          id="name" 
+          formControlName="name"
+          placeholder="Teljes név"
+          [class.error]="name?.invalid && name?.touched"
+        />
+        <div class="error-message" *ngIf="name?.invalid && name?.touched">
+          <span *ngIf="name?.errors?.['required']">A név kötelező!</span>
+          <span *ngIf="name?.errors?.['minlength']">A névnek legalább 3 karakter hosszúnak kell lennie!</span>
+        </div>
+      </div>
+
+      <!-- Email Field -->
+      <div class="form-group">
+        <label for="email">Email *</label>
+        <input 
+          type="email" 
+          id="email" 
+          formControlName="email"
+          placeholder="email@example.com"
+          [class.error]="email?.invalid && email?.touched"
+        />
+        <div class="error-message" *ngIf="email?.invalid && email?.touched">
+          <span *ngIf="email?.errors?.['required']">Az email cím kötelező!</span>
+          <span *ngIf="email?.errors?.['email']">Érvénytelen email formátum!</span>
+        </div>
+      </div>
+
+      <!-- City Field -->
+      <div class="form-group">
+        <label for="city">Város *</label>
+        <input 
+          type="text" 
+          id="city" 
+          formControlName="city"
+          placeholder="Budapest"
+          [class.error]="city?.invalid && city?.touched"
+        />
+        <div class="error-message" *ngIf="city?.invalid && city?.touched">
+          <span *ngIf="city?.errors?.['required']">A város kötelező!</span>
+        </div>
+      </div>
+
+      <!-- Form Actions -->
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" (click)="closeModal()">
+          Mégse
+        </button>
+        <button type="submit" class="btn btn-primary">
+          {{ isEditMode ? 'Mentés' : 'Létrehozás' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

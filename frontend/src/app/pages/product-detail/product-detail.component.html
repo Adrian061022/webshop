@@ -1,0 +1,90 @@
+<div class="product-detail-page">
+  <div class="container">
+    <!-- Loading -->
+    <div *ngIf="loading" class="text-center">
+      <div class="spinner"></div>
+    </div>
+
+    <!-- Product Detail -->
+    <div *ngIf="!loading && product" class="product-detail">
+      <!-- Breadcrumb -->
+      <div class="breadcrumb">
+        <a routerLink="/">Főoldal</a> / 
+        <a routerLink="/products">Termékek</a> / 
+        <span>{{ product.name }}</span>
+      </div>
+
+      <div class="product-content">
+        <!-- Product Image -->
+        <div class="product-image-section">
+          <img [src]="product.image_url || 'https://via.placeholder.com/500x500?text=Termék'" 
+               [alt]="product.name">
+        </div>
+
+        <!-- Product Info -->
+        <div class="product-info-section">
+          <h1>{{ product.name }}</h1>
+          
+          <p class="product-category" *ngIf="product.category">
+            Kategória: <strong>{{ product.category.name }}</strong>
+          </p>
+
+          <div class="product-price">
+            {{ formatPrice(product.price) }}
+          </div>
+
+          <div class="product-stock" [class.out-of-stock]="product.stock === 0">
+            <span *ngIf="product.stock > 0">✓ Raktáron: {{ product.stock }} db</span>
+            <span *ngIf="product.stock === 0">✗ Nincs raktáron</span>
+          </div>
+
+          <div class="product-description" *ngIf="product.description">
+            <h3>Leírás</h3>
+            <p>{{ product.description }}</p>
+          </div>
+
+          <!-- Quantity Selector -->
+          <div class="quantity-section" *ngIf="product.stock > 0">
+            <label>Mennyiség:</label>
+            <div class="quantity-control">
+              <button (click)="decreaseQuantity()" 
+                      [disabled]="quantity <= 1"
+                      class="btn btn-secondary">
+                -
+              </button>
+              <input type="number" 
+                     [(ngModel)]="quantity" 
+                     [max]="product.stock"
+                     [min]="1"
+                     class="quantity-input">
+              <button (click)="increaseQuantity()" 
+                      [disabled]="quantity >= product.stock"
+                      class="btn btn-secondary">
+                +
+              </button>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="product-actions">
+            <button (click)="addToCart()" 
+                    [disabled]="product.stock === 0"
+                    class="btn btn-primary btn-large">
+              <span *ngIf="product.stock > 0">🛒 Kosárba</span>
+              <span *ngIf="product.stock === 0">Nincs raktáron</span>
+            </button>
+            <a routerLink="/products" class="btn btn-secondary">
+              ← Vissza a termékekhez
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Not Found -->
+    <div *ngIf="!loading && !product" class="text-center">
+      <h2>A termék nem található</h2>
+      <a routerLink="/products" class="btn btn-primary mt-20">Vissza a termékekhez</a>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,99 @@
+<div class="dashboard-page">
+  <div class="container">
+    <div class="page-header">
+      <h1>Admin Dashboard</h1>
+      <p>Webshop statisztikák és áttekintés</p>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading" *ngIf="isLoading">
+      <p>Adatok betöltése...</p>
+    </div>
+
+    <!-- Error State -->
+    <div class="error-alert" *ngIf="error && !isLoading">
+      {{ error }}
+      <button class="btn btn-primary" (click)="loadDashboardData()">Újrapróbálás</button>
+    </div>
+
+    <!-- Dashboard Content -->
+    <div *ngIf="stats && !isLoading">
+      <!-- Statistics Cards -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon customers">
+            <span>👥</span>
+          </div>
+          <div class="stat-content">
+            <h3>{{ stats.total_customers }}</h3>
+            <p>Összes Vásárló</p>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon orders">
+            <span>📦</span>
+          </div>
+          <div class="stat-content">
+            <h3>{{ stats.total_orders }}</h3>
+            <p>Összes Rendelés</p>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon revenue">
+            <span>💰</span>
+          </div>
+          <div class="stat-content">
+            <h3>{{ formatCurrency(stats.total_revenue) }}</h3>
+            <p>Összes Bevétel</p>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon pending">
+            <span>⏳</span>
+          </div>
+          <div class="stat-content">
+            <h3>{{ stats.pending_orders }}</h3>
+            <p>Függő Rendelések</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Latest Orders -->
+      <div class="card latest-orders">
+        <h2>Legutóbbi Rendelések</h2>
+        
+        <div class="empty-state" *ngIf="stats.latest_orders.length === 0">
+          <p>Még nincsenek rendelések.</p>
+        </div>
+
+        <table *ngIf="stats.latest_orders.length > 0">
+          <thead>
+            <tr>
+              <th>Rendelés ID</th>
+              <th>Vásárló</th>
+              <th>Összeg</th>
+              <th>Fizetés Státusz</th>
+              <th>Dátum</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let order of stats.latest_orders">
+              <td><strong>#{{ order.order_id }}</strong></td>
+              <td>{{ order.customer_name }}</td>
+              <td class="amount">{{ formatCurrency(order.total_amount) }}</td>
+              <td>
+                <span class="status-badge" [ngClass]="getPaymentStatusClass(order.is_paid)">
+                  {{ getPaymentStatusText(order.is_paid) }}
+                </span>
+              </td>
+              <td>{{ formatDate(order.order_date) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

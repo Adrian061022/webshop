@@ -1,0 +1,36 @@
+<nav class="navbar">
+  <div class="navbar-container">
+    <div class="navbar-brand">
+      <a routerLink="/" class="logo">
+        <span class="logo-icon">🛒</span>
+        <span class="logo-text">Webshop</span>
+      </a>
+    </div>
+
+    <div class="navbar-menu" *ngIf="!isAdminRoute()">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Főoldal</a>
+      <a routerLink="/products" routerLinkActive="active">Termékek</a>
+      <a routerLink="/cart" class="cart-link" routerLinkActive="active">
+        <span class="cart-icon">🛒</span>
+        <span class="cart-badge" *ngIf="(cartCount$ | async) as count">{{ count }}</span>
+        Kosár
+      </a>
+    </div>
+
+    <div class="navbar-menu" *ngIf="isAdminRoute()">
+      <a routerLink="/admin/dashboard" routerLinkActive="active">Dashboard</a>
+      <a routerLink="/admin/customers" routerLinkActive="active">Vásárlók</a>
+      <a routerLink="/admin/products" routerLinkActive="active">Termékek</a>
+      <a routerLink="/admin/orders" routerLinkActive="active">Rendelések</a>
+    </div>
+
+    <div class="navbar-actions">
+      <a *ngIf="!(isAdmin$ | async) && !isAdminRoute()" routerLink="/admin/login" class="btn btn-secondary">
+        Admin Belépés
+      </a>
+      <button *ngIf="(isAdmin$ | async)" (click)="logout()" class="btn btn-danger">
+        Kilépés
+      </button>
+    </div>
+  </div>
+</nav>

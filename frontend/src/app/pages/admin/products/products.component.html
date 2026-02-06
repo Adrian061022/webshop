@@ -1,0 +1,180 @@
+<div class="products-page">
+  <div class="container">
+    <div class="page-header">
+      <div>
+        <h1>Termékek Kezelése</h1>
+        <p>Összes termék és készletkezelés</p>
+      </div>
+      <button class="btn btn-primary" (click)="openCreateModal()">
+        ➕ Új Termék
+      </button>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading" *ngIf="isLoading">
+      <p>Termékek betöltése...</p>
+    </div>
+
+    <!-- Error State -->
+    <div class="error-alert" *ngIf="error && !isLoading">
+      {{ error }}
+      <button class="btn btn-primary" (click)="loadProducts()">Újrapróbálás</button>
+    </div>
+
+    <!-- Products Grid -->
+    <div *ngIf="!isLoading && !error">
+      <div class="empty-state" *ngIf="products.length === 0">
+        <p>Még nincsenek termékek a rendszerben.</p>
+        <button class="btn btn-primary" (click)="openCreateModal()">
+          Új termék létrehozása
+        </button>
+      </div>
+
+      <div class="products-grid" *ngIf="products.length > 0">
+        <div class="product-card" *ngFor="let product of products">
+          <div class="product-image">
+            <img [src]="product.image_url" [alt]="product.name" />
+            <span class="stock-badge" [class.out-of-stock]="product.stock === 0">
+              {{ product.stock }} db
+            </span>
+          </div>
+          <div class="product-info">
+            <span class="category-tag">{{ getCategoryName(product.category_id) }}</span>
+            <h3>{{ product.name }}</h3>
+            <p class="description">{{ product.description }}</p>
+            <div class="price">{{ formatPrice(product.price) }}</div>
+          </div>
+          <div class="product-actions">
+            <button class="btn btn-sm btn-secondary" (click)="openEditModal(product)">
+              ✏️ Szerkesztés
+            </button>
+            <button class="btn btn-sm btn-danger" (click)="deleteProduct(product)">
+              🗑️ Törlés
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>{{ isEditMode ? 'Termék Szerkesztése' : 'Új Termék Létrehozása' }}</h2>
+      <button class="close-btn" (click)="closeModal()">✕</button>
+    </div>
+
+    <form [formGroup]="productForm" (ngSubmit)="onSubmit()" class="modal-body">
+      <!-- Name Field -->
+      <div class="form-group">
+        <label for="name">Termék neve *</label>
+        <input 
+          type="text" 
+          id="name" 
+          formControlName="name"
+          placeholder="Termék neve"
+          [class.error]="name?.invalid && name?.touched"
+        />
+        <div class="error-message" *ngIf="name?.invalid && name?.touched">
+          <span *ngIf="name?.errors?.['required']">A termék neve kötelező!</span>
+          <span *ngIf="name?.errors?.['minlength']">Legalább 3 karakter hosszúnak kell lennie!</span>
+        </div>
+      </div>
+
+      <!-- Description Field -->
+      <div class="form-group">
+        <label for="description">Leírás *</label>
+        <textarea 
+          id="description" 
+          formControlName="description"
+          placeholder="Termék részletes leírása"
+          rows="4"
+          [class.error]="description?.invalid && description?.touched"
+        ></textarea>
+        <div class="error-message" *ngIf="description?.invalid && description?.touched">
+          <span *ngIf="description?.errors?.['required']">A leírás kötelező!</span>
+        </div>
+      </div>
+
+      <!-- Category Field -->
+      <div class="form-group">
+        <label for="category_id">Kategória *</label>
+        <select 
+          id="category_id" 
+          formControlName="category_id"
+          [class.error]="category_id?.invalid && category_id?.touched"
+        >
+          <option value="">Válasszon kategóriát</option>
+          <option *ngFor="let category of categories" [value]="category.id">
+            {{ category.name }}
+          </option>
+        </select>
+        <div class="error-message" *ngIf="category_id?.invalid && category_id?.touched">
+          <span *ngIf="category_id?.errors?.['required']">A kategória kötelező!</span>
+        </div>
+      </div>
+
+      <!-- Price and Stock Row -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="price">Ár (HUF) *</label>
+          <input 
+            type="number" 
+            id="price" 
+            formControlName="price"
+            placeholder="0"
+            min="0"
+            [class.error]="price?.invalid && price?.touched"
+          />
+          <div class="error-message" *ngIf="price?.invalid && price?.touched">
+            <span *ngIf="price?.errors?.['required']">Az ár kötelező!</span>
+            <span *ngIf="price?.errors?.['min']">Az ár nem lehet negatív!</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="stock">Készlet (db) *</label>
+          <input 
+            type="number" 
+            id="stock" 
+            formControlName="stock"
+            placeholder="0"
+            min="0"
+            [class.error]="stock?.invalid && stock?.touched"
+          />
+          <div class="error-message" *ngIf="stock?.invalid && stock?.touched">
+            <span *ngIf="stock?.errors?.['required']">A készlet kötelező!</span>
+            <span *ngIf="stock?.errors?.['min']">A készlet nem lehet negatív!</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Image URL Field -->
+      <div class="form-group">
+        <label for="image_url">Kép URL *</label>
+        <input 
+          type="url" 
+          id="image_url" 
+          formControlName="image_url"
+          placeholder="https://example.com/image.jpg"
+          [class.error]="image_url?.invalid && image_url?.touched"
+        />
+        <div class="error-message" *ngIf="image_url?.invalid && image_url?.touched">
+          <span *ngIf="image_url?.errors?.['required']">A kép URL kötelező!</span>
+        </div>
+      </div>
+
+      <!-- Form Actions -->
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" (click)="closeModal()">
+          Mégse
+        </button>
+        <button type="submit" class="btn btn-primary">
+          {{ isEditMode ? 'Mentés' : 'Létrehozás' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

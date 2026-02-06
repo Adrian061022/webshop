@@ -1,0 +1,83 @@
+<div class="products-page">
+  <div class="container">
+    <h1>Termékek</h1>
+
+    <!-- Filters -->
+    <div class="filters-section card">
+      <h3>Szűrés</h3>
+      <div class="filters-grid">
+        <div class="form-group">
+          <label>Kategória</label>
+          <select [(ngModel)]="selectedCategory" (change)="onFilterChange()" class="form-control">
+            <option [value]="null">Összes kategória</option>
+            <option *ngFor="let category of categories" [value]="category.id">
+              {{ category.name }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Min. ár</label>
+          <input type="number" [(ngModel)]="minPrice" (change)="onFilterChange()" 
+                 class="form-control" placeholder="0">
+        </div>
+
+        <div class="form-group">
+          <label>Max. ár</label>
+          <input type="number" [(ngModel)]="maxPrice" (change)="onFilterChange()" 
+                 class="form-control" placeholder="∞">
+        </div>
+
+        <div class="form-group">
+          <label>&nbsp;</label>
+          <button (click)="clearFilters()" class="btn btn-secondary btn-block">
+            Szűrők törlése
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="loading" class="text-center mt-20">
+      <div class="spinner"></div>
+    </div>
+
+    <!-- No products -->
+    <div *ngIf="!loading && products.length === 0" class="text-center mt-20">
+      <p>Nincs megjeleníthető termék.</p>
+    </div>
+
+    <!-- Products Grid -->
+    <div *ngIf="!loading && products.length > 0" class="products-grid">
+      <div *ngFor="let product of products" class="product-card">
+        <a [routerLink]="['/products', product.id]" class="product-image">
+          <img [src]="product.image_url || 'https://via.placeholder.com/300x300?text=Termék'" 
+               [alt]="product.name">
+        </a>
+        <div class="product-info">
+          <h3>
+            <a [routerLink]="['/products', product.id]">{{ product.name }}</a>
+          </h3>
+          <p class="product-category" *ngIf="product.category">
+            {{ product.category.name }}
+          </p>
+          <p class="product-price">{{ formatPrice(product.price) }}</p>
+          <p class="product-stock" [class.out-of-stock]="product.stock === 0">
+            <span *ngIf="product.stock > 0">Raktáron: {{ product.stock }} db</span>
+            <span *ngIf="product.stock === 0">Nincs raktáron</span>
+          </p>
+          <div class="product-actions">
+            <a [routerLink]="['/products', product.id]" class="btn btn-secondary">
+              Részletek
+            </a>
+            <button (click)="addToCart(product)" 
+                    [disabled]="product.stock === 0"
+                    class="btn btn-primary">
+              Kosárba
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

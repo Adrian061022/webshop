@@ -1,0 +1,124 @@
+<div class="confirmation-page">
+  <div class="container">
+    <!-- Loading -->
+    <div *ngIf="loading" class="text-center">
+      <div class="spinner"></div>
+    </div>
+
+    <!-- Success Message -->
+    <div *ngIf="!loading && order" class="confirmation-content">
+      <div class="success-icon">✓</div>
+      <h1>Köszönjük a rendelésed!</h1>
+      <p class="success-message">
+        A rendelésedet sikeresen rögzítettük. Hamarosan visszaigazoló emailt küldenünk a megadott címre.
+      </p>
+
+      <!-- Order Details -->
+      <div class="order-details card">
+        <h2>Rendelés részletei</h2>
+
+        <div class="detail-row">
+          <span class="label">Rendelés azonosító:</span>
+          <strong>#{{ order.id }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span class="label">Dátum:</span>
+          <strong>{{ formatDate(order.created_at!) }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span class="label">Vásárló:</span>
+          <strong>{{ order.customer?.name }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span class="label">Email:</span>
+          <strong>{{ order.customer?.email }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span class="label">Város:</span>
+          <strong>{{ order.customer?.city }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span class="label">Státusz:</span>
+          <span class="status-badge" [class]="'status-' + order.status">
+            {{ getStatusText(order.status) }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Order Items -->
+      <div class="order-items card">
+        <h2>Rendelt termékek</h2>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Termék</th>
+              <th class="text-center">Mennyiség</th>
+              <th class="text-right">Egységár</th>
+              <th class="text-right">Összesen</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of order.order_items">
+              <td>
+                <div class="item-info">
+                  <img [src]="item.product?.image_url || 'https://via.placeholder.com/50x50?text=T'" 
+                       [alt]="item.product?.name">
+                  <span>{{ item.product?.name || 'Termék' }}</span>
+                </div>
+              </td>
+              <td class="text-center">{{ item.quantity }} db</td>
+              <td class="text-right">{{ formatPrice(item.price) }}</td>
+              <td class="text-right"><strong>{{ formatPrice(item.price * item.quantity) }}</strong></td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr class="total-row">
+              <td colspan="3" class="text-right"><strong>Végösszeg:</strong></td>
+              <td class="text-right"><strong class="total-amount">{{ formatPrice(order.total_amount) }}</strong></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <!-- Payment Info -->
+      <div class="payment-info card" *ngIf="order.payment">
+        <h2>Fizetési információk</h2>
+        
+        <div class="detail-row">
+          <span class="label">Fizetési mód:</span>
+          <strong>{{ getPaymentMethod(order.payment.payment_method) }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span class="label">Fizetési státusz:</span>
+          <span class="status-badge" [class]="'status-' + order.payment.status">
+            {{ getPaymentStatus(order.payment.status) }}
+          </span>
+        </div>
+
+        <div class="detail-row" *ngIf="order.payment.paid_at">
+          <span class="label">Fizetés ideje:</span>
+          <strong>{{ formatDate(order.payment.paid_at) }}</strong>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="actions">
+        <a routerLink="/" class="btn btn-primary">Vissza a főoldalra</a>
+        <a routerLink="/products" class="btn btn-secondary">Tovább vásárolok</a>
+      </div>
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="!loading && !order" class="text-center">
+      <h2>A rendelés nem található</h2>
+      <a routerLink="/" class="btn btn-primary mt-20">Vissza a főoldalra</a>
+    </div>
+  </div>
+</div>
